@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BbjYNIAsFn5OEqeHIUSAWs+oMPzMGPz3Hcy74lCp3QQ='; connect-src https://api.traini.ac; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none'" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNmYmJmMjQiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiMxMzFiMmUiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48cmVjdCB4PSIyMCIgeT0iMTMiIHdpZHRoPSIyNCIgaGVpZ2h0PSIzMyIgcng9IjYiLz48cGF0aCBkPSJNMjAgMjloMjRtLTE5IDE3LTUgNm0xOS02IDUgNm0tMTctMTNoLjFtMTAgMGguMSIvPjwvZz48L3N2Zz4K" type="image/svg+xml" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UK Live Train Platform &amp; Calling Points Finder</title>
+  <style>
+    :root {
+      --bg-base: #0b101b;
+      --bg-surface: #131b2e;
+      --bg-surface-2: #1a2540;
+      --bg-surface-hover: #212f52;
+      --bg-board: #070a12;
+      --border: #283655;
+      --border-light: #364973;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --amber: #fbbf24;
+      --amber-glow: rgba(251, 191, 36, 0.16);
+      --amber-border: rgba(251, 191, 36, 0.45);
+      --emerald: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.45);
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --sky-border: rgba(56, 189, 248, 0.4);
+      --rose: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.15);
+      --rose-border: rgba(251, 113, 133, 0.45);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-lg: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: radial-gradient(circle at 50% 0%, #16223d 0%, var(--bg-base) 60%);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 4rem;
+    }
+
+    .topbar {
+      background: rgba(11, 16, 27, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0b101b;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-size: 1.06rem; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.76rem; color: var(--text-secondary); display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap; }
+
+    .header-controls { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+
+    .clock-pill {
+      font-family: var(--font-mono);
+      background: var(--bg-board);
+      border: 1px solid var(--border);
+      color: var(--amber);
+      padding: 0.38rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.4rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-light);
+      color: var(--text-primary);
+      background: var(--bg-surface-2);
+    }
+
+    .btn-ghost.active {
+      border-color: var(--emerald-border);
+      background: var(--emerald-bg);
+      color: var(--emerald);
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 1.4rem auto 0;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: rgba(19, 27, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .route-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    @media (max-width: 760px) {
+      .route-grid { grid-template-columns: 1fr; }
+      .swap-wrap { display: flex; justify-content: center; margin: -0.2rem 0; }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .station-field { position: relative; }
+
+    .station-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-board);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.55rem 0.75rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .station-input-wrap:focus-within {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-glow);
+    }
+
+    .crs-tag {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.8rem;
+      background: var(--amber-glow);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+      padding: 0.18rem 0.45rem;
+      border-radius: 6px;
+      margin-right: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .station-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    .station-input::placeholder { color: var(--text-muted); font-weight: 400; }
+
+    .clear-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.05rem;
+      padding: 0 0.25rem;
+      line-height: 1;
+    }
+
+    .clear-btn:hover { color: var(--text-primary); }
+
+    .dropdown {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #101728;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      max-height: 270px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.75);
+      display: none;
+    }
+
+    .dropdown.open { display: block; }
+
+    .dropdown-item {
+      padding: 0.6rem 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      cursor: pointer;
+      border-bottom: 1px solid rgba(40, 54, 85, 0.45);
+    }
+
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover, .dropdown-item.highlighted { background: var(--bg-surface-hover); }
+    .dropdown-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+    .dropdown-region { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .dropdown-crs {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 0.15rem 0.45rem;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .swap-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-light);
+      color: var(--amber);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.18s ease;
+    }
+
+    .swap-btn:hover {
+      background: var(--amber);
+      color: #0b101b;
+      transform: rotate(180deg);
+    }
+
+    .time-row {
+      margin-top: 1rem;
+      display: grid;
+      grid-template-columns: 175px 145px 1fr auto;
+      gap: 0.75rem;
+      align-items: end;
+    }
+
+    @media (max-width: 860px) {
+      .time-row { grid-template-columns: 1fr 1fr; }
+      .quick-times-wrap, .search-btn-wrap { grid-column: 1 / -1; }
+    }
+
+    .native-input {
+      width: 100%;
+      background: var(--bg-board);
+      border: 1.5px solid var(--border);
+      color: var(--text-primary);
+      border-radius: var(--radius-md);
+      padding: 0.58rem 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .native-input:focus {
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--amber-glow);
+    }
+
+    .quick-times {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+      padding-bottom: 0.15rem;
+    }
+
+    .chip {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.42rem 0.7rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--amber-border);
+      color: var(--amber);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      color: #0b101b;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.68rem 1.3rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+      transition: transform 0.12s, filter 0.12s;
+    }
+
+    .primary-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .primary-btn:disabled { opacity: 0.6; cursor: wait; transform: none; }
+
+    .popular-bar {
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(40, 54, 85, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .popular-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 0.25rem;
+    }
+
+    .route-chip {
+      background: rgba(11, 16, 27, 0.65);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 0.26rem 0.62rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .route-chip:hover {
+      border-color: var(--sky);
+      color: var(--sky);
+      background: var(--sky-bg);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      background: rgba(19, 27, 46, 0.78);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-weight: 700;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .source-live { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .source-warn { background: var(--amber-glow); color: var(--amber); border: 1px solid var(--amber-border); }
+    .source-err { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+
+    .nrcc-banner {
+      background: rgba(251, 191, 36, 0.09);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .nrcc-banner.visible { display: flex; }
+
+    /* Hero Card */
+    .hero-card {
+      background: linear-gradient(155deg, #131d33 0%, #0b1120 100%);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--emerald), var(--amber), var(--sky));
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.55rem;
+    }
+
+    .pill {
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .pill-ontime { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+    .pill-delayed { background: var(--rose-bg); color: var(--rose); border: 1px solid var(--rose-border); }
+    .pill-operator { background: rgba(255, 255, 255, 0.06); color: var(--text-secondary); border: 1px solid var(--border); }
+    .pill-direct { background: var(--sky-bg); color: var(--sky); border: 1px solid var(--sky-border); }
+
+    .hero-time-route {
+      display: flex;
+      align-items: baseline;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-std {
+      font-family: var(--font-mono);
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: var(--amber);
+      line-height: 1.05;
+    }
+
+    .hero-etd-strike {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: var(--rose);
+      font-weight: 700;
+    }
+
+    .hero-stations { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
+
+    .hero-meta {
+      margin-top: 0.65rem;
+      display: flex;
+      gap: 0.95rem;
+      flex-wrap: wrap;
+      color: var(--text-secondary);
+      font-size: 0.87rem;
+    }
+
+    .hero-meta strong { color: var(--text-primary); }
+
+    .hero-stops-preview {
+      margin-top: 0.65rem;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      background: rgba(7, 10, 18, 0.55);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+    }
+
+    .platform-box {
+      min-width: 205px;
+      background: var(--bg-board);
+      border-radius: var(--radius-lg);
+      padding: 1.1rem 1.35rem;
+      text-align: center;
+      border: 2px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    .platform-box.known {
+      border-color: var(--emerald);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.18);
+    }
+
+    .platform-box.preliminary {
+      border-color: var(--amber);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.14);
+    }
+
+    .platform-box.tbd { border-color: var(--border-light); }
+
+    .platform-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+    }
+
+    .platform-number {
+      font-family: var(--font-mono);
+      font-size: 3rem;
+      font-weight: 900;
+      line-height: 1.05;
+    }
+
+    .platform-box.known .platform-number { color: var(--emerald); }
+    .platform-box.preliminary .platform-number { color: var(--amber); }
+    .platform-box.tbd .platform-number { color: var(--text-muted); font-size: 1.95rem; padding: 0.35rem 0; }
+
+    .platform-substatus {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 0.16rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .platform-box.known .platform-substatus { background: var(--emerald-bg); color: var(--emerald); }
+    .platform-box.preliminary .platform-substatus { background: var(--amber-glow); color: var(--amber); }
+    .platform-box.tbd .platform-substatus { background: rgba(148, 163, 184, 0.12); color: var(--text-secondary); }
+
+    .platform-note {
+      margin-top: 0.95rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(40, 54, 85, 0.65);
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    /* Notice / Fallback Card (Honest, Never Fake Data) */
+    .honest-card {
+      background: rgba(19, 27, 46, 0.92);
+      border: 1.5px solid var(--amber-border);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .honest-actions {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-top: 0.25rem;
+    }
+
+    /* Departure List */
+    .board-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      flex-wrap: wrap;
+    }
+
+    .board-title { font-size: 1.02rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; }
+    .service-list { display: flex; flex-direction: column; gap: 0.65rem; }
+
+    .service-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .service-card:hover { border-color: var(--border-light); }
+    .service-card.selected { border-color: var(--amber-border); background: rgba(26, 37, 64, 0.85); }
+
+    .service-summary {
+      padding: 0.95rem 1.15rem;
+      display: grid;
+      grid-template-columns: 95px 1fr auto auto;
+      gap: 1rem;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    @media (max-width: 650px) {
+      .service-summary { grid-template-columns: 82px 1fr auto; }
+      .service-chevron { display: none; }
+    }
+
+    .svc-time { font-family: var(--font-mono); font-size: 1.22rem; font-weight: 800; color: var(--amber); }
+    .svc-etd { font-size: 0.75rem; font-weight: 600; margin-top: 0.1rem; }
+    .svc-etd.ontime { color: var(--emerald); }
+    .svc-etd.delayed { color: var(--rose); }
+    .svc-dest { font-weight: 700; font-size: 0.97rem; color: var(--text-primary); }
+
+    .svc-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.18rem;
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .svc-plat-badge {
+      min-width: 112px;
+      text-align: center;
+      padding: 0.42rem 0.7rem;
+      border-radius: 10px;
+      background: var(--bg-board);
+      border: 1.5px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .svc-plat-badge.known { border-color: var(--emerald-border); color: var(--emerald); }
+    .svc-plat-badge.preliminary { border-color: var(--amber-border); color: var(--amber); }
+    .svc-plat-badge.tbd { color: var(--text-muted); }
+
+    .svc-plat-small {
+      display: block;
+      font-family: var(--font-sans);
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+
+    .svc-plat-num { font-size: 1.12rem; font-weight: 800; }
+    .service-chevron { color: var(--text-muted); font-size: 0.85rem; transition: transform 0.2s; }
+    .service-card.expanded .service-chevron { transform: rotate(180deg); color: var(--amber); }
+
+    /* Calling Points Timeline */
+    .calling-panel {
+      display: none;
+      background: rgba(7, 10, 18, 0.78);
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.25rem 1.15rem;
+    }
+
+    .service-card.expanded .calling-panel { display: block; }
+
+    .calling-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+    }
+
+    .timeline { display: flex; flex-direction: column; position: relative; padding-left: 0.25rem; }
+
+    .stop-row {
+      display: grid;
+      grid-template-columns: 58px 24px 1fr auto;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.38rem 0;
+      font-size: 0.85rem;
+      position: relative;
+    }
+
+    .stop-time { font-family: var(--font-mono); font-weight: 600; color: var(--text-secondary); font-size: 0.82rem; }
+    .stop-node-wrap { display: flex; flex-direction: column; align-items: center; position: relative; height: 100%; }
+
+    .stop-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--bg-surface-2);
+      border: 2px solid var(--text-muted);
+      z-index: 2;
+    }
+
+    .stop-row:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      left: calc(58px + 0.5rem + 11px);
+      top: 55%;
+      height: 100%;
+      width: 2px;
+      background: var(--border-light);
+      z-index: 1;
+    }
+
+    .stop-row.origin .stop-dot { border-color: var(--amber); background: var(--amber); }
+    .stop-row.origin .stop-name { font-weight: 700; color: var(--amber); }
+
+    .stop-row.target {
+      background: rgba(52, 211, 153, 0.09);
+      border-radius: 8px;
+      padding: 0.48rem 0.6rem 0.48rem 0.25rem;
+      margin: 0.15rem 0;
+    }
+
+    .stop-row.target .stop-dot {
+      width: 13px;
+      height: 13px;
+      border-color: var(--emerald);
+      background: var(--emerald);
+      box-shadow: 0 0 10px var(--emerald);
+    }
+
+    .stop-row.target .stop-name, .stop-row.target .stop-time { color: var(--emerald); font-weight: 800; }
+    .stop-row.cancelled { opacity: 0.6; text-decoration: line-through; color: var(--rose); }
+
+    .stop-status { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+    .stop-status.delayed { color: var(--rose); font-weight: 700; }
+    .stop-status.ontime { color: var(--emerald); }
+
+    .direct-callout {
+      margin: 0.25rem 0 0.25rem 70px;
+      padding: 0.35rem 0.7rem;
+      border-left: 2px dashed var(--sky);
+      color: var(--sky);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .onward-details {
+      margin-top: 0.65rem;
+      padding-top: 0.55rem;
+      border-top: 1px dashed rgba(54, 73, 115, 0.7);
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .onward-details summary {
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .onward-details summary:hover { color: var(--text-primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 14, 0.78);
+      backdrop-filter: blur(5px);
+      z-index: 90;
+      display: none;
+      place-items: center;
+      padding: 1rem;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal h3 { font-size: 1.08rem; margin-bottom: 0.4rem; }
+    .modal p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 1rem; }
+    .modal-actions { margin-top: 1.15rem; display: flex; justify-content: flex-end; gap: 0.6rem; flex-wrap: wrap; }
+
+    .error-toast {
+      background: var(--rose-bg);
+      border: 1px solid var(--rose-border);
+      color: var(--rose);
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      display: none;
+    }
+
+    .error-toast.visible { display: block; }
+    .empty-state { text-align: center; padding: 2rem 1rem; color: var(--text-secondary); font-size: 0.88rem; }
+  
+    .rail-help { margin: .65rem 0 0; color: var(--text-secondary); font-size: .83rem; }
+    .rail-help a,.rail-links a,.rail-footer a { color: var(--sky); }
+    .rail-links { display:flex; gap:.65rem; flex-wrap:wrap; margin-top:.8rem; }
+    .rail-links a { display:inline-flex; }
+    .rail-footer { color: var(--text-secondary); font-size:.83rem; padding:1.1rem .2rem 1.5rem; }
+    .rail-h2 { margin: 0; font-size:1rem; }
+    .rail-route { color:var(--text-primary); font-size:1.25rem; font-weight:700; }
+    .rail-list { list-style:none; margin:.75rem 0 0; padding:0; }
+    .rail-list li { display:grid; grid-template-columns:4em 1fr; gap:.7rem; padding:.45rem 0; border-bottom:1px solid var(--border); }
+    .rail-list small { display:block; color:var(--text-secondary); }
+    .rail-details { padding:.2rem 1.15rem 1rem; }
+    .rail-details h3 { margin:.65rem 0 0; font-size:.9rem; }
+    summary.service-summary { list-style:none; }
+    summary.service-summary::-webkit-details-marker { display:none; }
+    .rail-platform { font-size:.85rem; text-align:right; }
+    .rail-platform small { display:block; }
+    .rail-notice { display:none; margin:0 0 1rem; border-color:var(--amber-border); color:var(--text-primary); }
+    .rail-notice.visible { display:block; }
+    .platform-box .platform-number { overflow-wrap:anywhere; }
+    @media(max-width:650px){ .service-summary { grid-template-columns:3.8em 1fr auto; gap:.55rem; padding:.8rem; } .rail-platform{max-width:7em;} }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="3" width="16" height="15" rx="3"></rect>
+            <path d="M4 11h16"></path>
+            <path d="M8 15h.01"></path>
+            <path d="M16 15h.01"></path>
+            <path d="M7 18l-2 3"></path>
+            <path d="M17 18l2 3"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">UK Live Train Platform &amp; Calling Points</div>
+          <div class="brand-sub">
+            <span id="stationCountLabel">Great Britain rail</span>
+            <span>•</span>
+            <span>Live rail data via Trainiac</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button type="button" id="autoRefreshBtn" class="btn-ghost" title="Refresh live Darwin board every 30 seconds">
+          <span id="autoRefreshLabel">Auto-Refresh: Off</span>
+        </button>
+        
+        <div class="clock-pill" title="Current UK Railway Time (Europe/London)">
+          <span class="dot-pulse"></span>
+          <span id="liveClock">--:--:-- UK</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel" aria-label="Journey Search">
+      <datalist id="railStations"></datalist>
+      <form id="searchForm" autocomplete="off">
+        <div class="route-grid">
+          <div class="station-field">
+            <label class="field-label" for="fromInput">From Station</label>
+            <div class="station-input-wrap">
+              <span class="crs-tag" id="fromCrsBadge">PAD</span>
+              <input
+                type="text"
+                id="fromInput" list="railStations" required maxlength="90"
+                class="station-input"
+                placeholder="Station name or 3-letter CRS (e.g. PAD)"
+                value="London Paddington"
+              />
+              <button type="button" class="clear-btn" id="fromClear" title="Clear From station">&times;</button>
+            </div>
+          </div>
+
+          <div class="swap-wrap">
+            <button type="button" class="swap-btn" id="swapBtn" title="Swap From and To stations" aria-label="Swap stations">
+              ⇄
+            </button>
+          </div>
+
+          <div class="station-field">
+            <label class="field-label" for="toInput">To Station</label>
+            <div class="station-input-wrap">
+              <span class="crs-tag" id="toCrsBadge">RDG</span>
+              <input
+                type="text"
+                id="toInput" list="railStations" required maxlength="90"
+                class="station-input"
+                placeholder="Destination station or CRS (e.g. RDG)"
+                value="Reading"
+              />
+              <button type="button" class="clear-btn" id="toClear" title="Clear To station">&times;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="time-row">
+          <div>
+            <label class="field-label" for="dateInput">Departure Date (UK)</label>
+            <input type="date" id="dateInput" class="native-input" required />
+          </div>
+
+          <div>
+            <label class="field-label" for="timeInput">Departure Time (UK)</label>
+            <input type="time" id="timeInput" class="native-input" required />
+          </div>
+
+          <div class="quick-times-wrap">
+            <span class="field-label">Quick departure times</span>
+            <div class="quick-times">
+              <button type="button" class="chip" data-offset="0">Now</button>
+              <button type="button" class="chip" data-offset="15">+15m</button>
+              <button type="button" class="chip" data-offset="30">+30m</button>
+              <button type="button" class="chip" data-offset="60">+1 hr</button>
+              <button type="button" class="chip" data-offset="120">+2 hr</button>
+            </div>
+          </div>
+
+          <div class="search-btn-wrap">
+            <button type="submit" class="primary-btn" id="findBtn">
+              <span>Check Live Board</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="popular-bar">
+          <span class="popular-label">Quick Routes:</span>
+          <button type="button" class="route-chip" data-from="PAD" data-to="RDG">PAD → RDG</button>
+          <button type="button" class="route-chip" data-from="EUS" data-to="MAN">EUS → MAN</button>
+          <button type="button" class="route-chip" data-from="KGX" data-to="YRK">KGX → YRK</button>
+          <button type="button" class="route-chip" data-from="WAT" data-to="CLJ">WAT → CLJ</button>
+          <button type="button" class="route-chip" data-from="LBG" data-to="ECR">LBG → ECR</button>
+          <button type="button" class="route-chip" data-from="VIC" data-to="BTN">VIC → BTN</button>
+          <button type="button" class="route-chip" data-from="LST" data-to="CBG">LST → CBG</button>
+          <button type="button" class="route-chip" data-from="EDB" data-to="GLQ">EDB → GLQ</button>
+        </div>
+        <p class="rail-help">Enter a station name or its three-letter code. Live searches cover today in UK time.</p>
+      </form>
+    </section>
+
+    <div class="status-strip" role="status">
+      <div><span id="sourceBadge" class="source-badge source-warn">Ready</span> <span id="sourceReason">Choose a route to check departures.</span></div>
+      <span id="lastUpdatedLabel"></span>
+    </div>
+    <p id="railNotice" class="panel rail-notice" role="status"></p>
+    <section id="heroSection" aria-label="First matching departure"></section>
+    <section class="panel" id="boardSection" aria-labelledby="boardHeadingText" hidden>
+      <div class="board-header"><h2 class="rail-h2" id="boardHeadingText">Matching departures</h2><span id="resultsCountBadge"></span></div>
+      <div id="serviceList" class="service-list"></div>
+    </section>
+    <section id="railLinks" class="panel" aria-label="Check elsewhere">
+      <h2 class="rail-h2">Check with the rail services</h2>
+      <div class="rail-links"><a id="nationalRail" class="btn-ghost" href="https://www.nationalrail.co.uk/live-trains/" target="_blank" rel="noopener noreferrer">National Rail live departures ↗</a><a id="rtt" class="btn-ghost" href="https://www.realtimetrains.co.uk/search/detailed/" target="_blank" rel="noopener noreferrer">Realtime Trains ↗</a></div>
+      <p class="rail-help">Always check the station board and listen for announcements. Platforms can change.</p>
+    </section>
+    <footer class="rail-footer">Powered by <a href="https://github.com/trainiac-hq/docs">Trainiac</a> using Network Rail and National Rail data. For personal, non-commercial use. Station searches go to Trainiac, which logs requests under its <a href="https://github.com/trainiac-hq/docs#terms-of-use">terms</a>.</footer>
+  </main>
+  <script>
+"use strict";
+const CORE = [["PAD","London Paddington"],["EUS","London Euston"],["KGX","London King's Cross"],["STP","London St Pancras International"],["WAT","London Waterloo"],["VIC","London Victoria"],["LST","London Liverpool Street"],["LBG","London Bridge"],["CHX","London Charing Cross"],["MYB","London Marylebone"],["BFR","London Blackfriars"],["CST","London Cannon Street"],["FND","Farringdon"],["CTK","City Thameslink"],["CLJ","Clapham Junction"],["SRA","Stratford (London)"],["VXH","Vauxhall"],["FPK","Finsbury Park"],["HHE","Haywards Heath"],["ECR","East Croydon"],["WIM","Wimbledon"],["SUR","Surbiton"],["RMD","Richmond (London)"],["TWI","Twickenham"],["EAL","Ealing Broadway"],["SLO","Slough"],["MAI","Maidenhead"],["TWY","Twyford"],["RDG","Reading"],["DID","Didcot Parkway"],["OXF","Oxford"],["BTN","Brighton"],["GTW","Gatwick Airport"],["TBD","Three Bridges"],["HRH","Horsham"],["CBG","Cambridge"],["NRW","Norwich"],["IPS","Ipswich"],["COL","Colchester"],["CHM","Chelmsford"],["SNF","Shenfield"],["SSD","Stansted Airport"],["PBO","Peterborough"],["SVG","Stevenage"],["SAC","St Albans City"],["LTN","Luton Airport Parkway"],["BDM","Bedford"],["WFJ","Watford Junction"],["MKC","Milton Keynes Central"],["WOK","Woking"],["GLD","Guildford"],["BSK","Basingstoke"],["WIN","Winchester"],["SOU","Southampton Central"],["BMH","Bournemouth"],["PMH","Portsmouth Harbour"],["AFK","Ashford International"],["CBW","Canterbury West"],["SEV","Sevenoaks"],["TON","Tonbridge"],["BRI","Bristol Temple Meads"],["BPW","Bristol Parkway"],["BTH","Bath Spa"],["SWI","Swindon"],["CNM","Cheltenham Spa"],["GCR","Gloucester"],["TAU","Taunton"],["EXD","Exeter St Davids"],["PLY","Plymouth"],["TRU","Truro"],["PNZ","Penzance"],["BHM","Birmingham New Street"],["BMO","Birmingham Moor Street"],["BHI","Birmingham International"],["COV","Coventry"],["RUG","Rugby"],["WVH","Wolverhampton"],["STA","Stafford"],["SOT","Stoke-on-Trent"],["SHR","Shrewsbury"],["WOS","Worcester Shrub Hill"],["LEI","Leicester"],["NOT","Nottingham"],["DBY","Derby"],["CHD","Chesterfield"],["GRA","Grantham"],["NNG","Newark North Gate"],["MAN","Manchester Piccadilly"],["MCV","Manchester Victoria"],["MCO","Manchester Oxford Road"],["MIA","Manchester Airport"],["SPT","Stockport"],["CRE","Crewe"],["LIV","Liverpool Lime Street"],["CTR","Chester"],["WBQ","Warrington Bank Quay"],["WGN","Wigan North Western"],["PRE","Preston"],["BPN","Blackpool North"],["LAN","Lancaster"],["CAR","Carlisle"],["LDS","Leeds"],["YRK","York"],["SHF","Sheffield"],["DON","Doncaster"],["HUD","Huddersfield"],["HUL","Hull"],["NCL","Newcastle"],["DHM","Durham"],["DAR","Darlington"],["CDF","Cardiff Central"],["NWP","Newport (South Wales)"],["SWA","Swansea"],["EDB","Edinburgh Waverley"],["HYM","Haymarket"],["GLC","Glasgow Central"],["GLQ","Glasgow Queen Street"],["ABD","Aberdeen"],["INV","Inverness"]];
+const $ = id => document.getElementById(id);
+const dateFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const timeFmt = new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const uk = (date=new Date()) => {const p=Object.fromEntries(dateFmt.formatToParts(date).map(x=>[x.type,x.value])); return {date:`${p.year}-${p.month}-${p.day}`,time:`${p.hour}:${p.minute}`};};
+const time = value => {if (!value) return '–'; const d=new Date(value);return Number.isFinite(+d)?timeFmt.format(d):'–';};
+const mins = s => Number(s.slice(0,2))*60+Number(s.slice(3,5));
+const el = (tag, cls, txt) => {const node=document.createElement(tag); if(cls) node.className=cls; if(txt!==undefined)node.textContent=String(txt); return node;};
+const stationMap=new Map(CORE);
+for(const [code,name] of CORE){const opt=document.createElement('option');opt.value=name;opt.label=code;$('railStations').append(opt);}
+const crsPattern=/^[A-Z]{3}$/;
+function codeFor(raw){const q=raw.trim();if(crsPattern.test(q.toUpperCase())) return q.toUpperCase();return [...stationMap].find(x=>x[1].toLowerCase()===q.toLowerCase())?.[0]||'';}
+function setStation(input,badge,code){input.value=stationMap.get(code)||code;badge.textContent=code;}
+function setOffset(offset){const u=uk(new Date(Date.now()+offset*60000));$('dateInput').value=u.date;$('timeInput').value=u.time;}
+function setStatus(kind,badge,reason,stamp=''){$('sourceBadge').className='source-badge source-'+kind;$('sourceBadge').textContent=badge;$('sourceReason').textContent=reason;$('lastUpdatedLabel').textContent=stamp;}
+function notice(txt=''){$('railNotice').textContent=txt;$('railNotice').classList.toggle('visible',Boolean(txt));}
+function links(from,to,date,at){const valid=crsPattern.test(from)&&crsPattern.test(to);$('nationalRail').href=valid?`https://www.nationalrail.co.uk/live-trains/departures/${from}-${to}/`:'https://www.nationalrail.co.uk/live-trains/';
+ const htmlTime=m=>`${String(Math.floor(m/60)).padStart(2,'0')}${String(m%60).padStart(2,'0')}`;
+ const m=mins(at);$('rtt').href=valid&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(m)?`https://www.realtimetrains.co.uk/search/detailed/gb-nr:${from}/to/gb-nr:${to}/${date}/${htmlTime(Math.max(0,m-15))}-${htmlTime(Math.min(1439,m+120))}`:'https://www.realtimetrains.co.uk/search/detailed/';}
+function platform(obj,live,cancelled){if(cancelled) return ['–','Cancelled','tbd']; if(obj?.type==='known'&&typeof obj.number==='string'&&/^[A-Z0-9 /-]{1,10}$/i.test(obj.number)){
+ if(obj.source==='timetable')return [obj.number,'Planned only','preliminary']; if(live&&['actual','forecast'].includes(obj.source))return [obj.number,obj.source==='actual'?'Reported platform':'Expected platform','known'];}
+ return ['–',obj?.type==='withheld'?'Not yet published':'Not available','tbd'];}
+function timing(t,live){if(live&&t?.estimate?.type==='actual')return 'Actual '+time(t.estimate.at);if(live&&t?.estimate?.type==='forecast')return 'Expected '+time(t.estimate.at);if(t?.estimate?.type==='cancelled')return 'Cancelled';if(live&&t?.estimate?.type==='delayed_no_estimate')return 'Delayed, no estimate';return 'Scheduled';}
+function draw(items,to,live){const best=items.find(x=>x.departs?.estimate?.type!=='cancelled')||items[0];const hero=$('heroSection');hero.replaceChildren();$('serviceList').replaceChildren();$('boardSection').hidden=!items.length;
+ if(!best)return;
+ const createTitle=(x)=>`${x.station?.name||'Origin'} → ${to||x.destination?.name||'Destination'}`;
+ const main=el('article','hero-card'), grid=el('div','hero-grid'), left=el('div'), [p,kind,cls]=platform(best.platform,live,best.departs?.estimate?.type==='cancelled');
+ left.append(el('div','hero-eyebrow',best.train?.operator?.name||'Train'),el('div','hero-std',time(best.departs?.scheduled)),el('div','rail-route',createTitle(best)),el('p','rail-help',`${timing(best.departs,live)}${best.destination?.name&&best.destination.name!==to?' · Train towards '+best.destination.name:''}`));
+ const box=el('div','platform-box '+cls);box.append(el('div','platform-box-label','Departure platform'),el('div','platform-number',p),el('div','platform-substatus',kind));grid.append(left,box);main.append(grid);hero.append(main);
+ $('boardHeadingText').textContent=to?'Matching direct departures':'Departures from '+(best.station?.name||'origin');$('resultsCountBadge').textContent=`${items.length} ${items.length===1?'train':'trains'}`;
+ for(const train of items){const [pl,label,status]=platform(train.platform,live,train.departs?.estimate?.type==='cancelled');const picks=el('details','service-card');picks.open=train===best;const summary=el('summary','service-summary');let when=el('span','svc-time',time(train.departs?.scheduled)), title=el('span','svc-dest',train.destination?.name||'Train'), where=el('span','rail-platform',pl==='–'?'Platform –':`Platform ${pl}`);where.classList.add(status);where.append(el('small',null,label)); title.append(el('small','svc-sub',`${timing(train.departs,live)} · ${train.train?.operator?.name||'Train'} · Calling points`));summary.append(when,title,where);picks.append(summary);
+ const panel=el('div','rail-details');if(train.delay_reason)panel.append(el('p','rail-help',train.delay_reason)); const calls=Array.isArray(train.calling_points)?train.calling_points:[];
+ for (const part of Array.isArray(train.formation_changes)?train.formation_changes:[])if(part.type==='divides'&&part.at?.name)panel.append(el('p','rail-help',`Train divides at ${part.at.name}. Confirm which portion to board.`));
+ if(calls.length){const list=el('ol','rail-list');for(const stop of calls){const line=el('li'),label=el('span',null,stop.station?.name||'Calling point');const at=timing(stop.time,live);if(at!=='Scheduled')label.append(el('small',null,at));line.append(el('span','stop-time',time(stop.time?.scheduled)),label);list.append(line);}panel.append(el('h3',null,'Calling points after departure'),list);}else{panel.append(el('p','rail-help','Calling points are not available for this train.'));}picks.append(panel);$('serviceList').append(picks);}
+}
+let busy=false,lastSignature='',lastRequest=0,backoff=0,timer=null;
+function clearBoard(){draw([],null,false);}
+async function search(all=false,auto=false){
+ if(busy)return;
+ const start=$('fromInput').value.trim(), dest=$('toInput').value.trim(), d=$('dateInput').value, t=$('timeInput').value, now=uk();
+ const from=codeFor(start),to=codeFor(dest); links(from,to,d,t);
+ if(!start||!dest||!d||!t){clearBoard();setStatus('warn','Check search','Enter two stations and a departure date and time.');return;}
+ if(!all&&(start.toLowerCase()===dest.toLowerCase()||(from&&from===to))){clearBoard();setStatus('warn','Check route','Choose two different stations.');return;}
+ if(d!==now.date){clearBoard();notice();setStatus('warn','Outside live search','Live results are for today in UK time. Use Realtime Trains for the selected date.');return;}
+ if(mins(t)<mins(now.time)-3){clearBoard();notice();setStatus('warn','Selected time has passed','Choose Now for upcoming departures, or use Realtime Trains.');return;}
+ if(Date.now()<backoff){if(!auto)setStatus('warn','Wait before retrying','The data provider has asked visitors to wait before trying again.');return;}
+ const signature=[start,dest,d,t,all].join('|');if(signature===lastSignature&&Date.now()-lastRequest<29000)return;
+ busy=true;lastSignature=signature;lastRequest=Date.now();notice();clearBoard();$('findBtn').disabled=true;setStatus('warn','Checking','Looking up departures and calling points.');
+ const url=new URL('https://api.traini.ac/v1/departures/'+encodeURIComponent(from||start));url.searchParams.set('limit','24');if(!all)url.searchParams.set('calling_at',to||dest);
+ const ending=Math.min(1439,mins(t)+120), end=`${String(Math.floor(ending/60)).padStart(2,'0')}:${String(ending%60).padStart(2,'0')}`;
+ if(mins(t)>mins(now.time))url.searchParams.set('from_time',t);url.searchParams.set('to_time',end);
+ try{
+  const res=await fetch(url,{signal:AbortSignal.timeout(9000),credentials:'omit',referrerPolicy:'no-referrer'});
+  if(res.status===429||res.status===503){const seconds=Number(res.headers.get('Retry-After'));backoff=Date.now()+1000*Math.max(30,Number.isFinite(seconds)?seconds:60);throw new Error('The feed is busy or has limited requests. Wait before trying again.');}
+  if(res.status===400||res.status===404)throw new Error('Trainiac could not resolve that search. Try the full station name or a three-letter station code.');
+  if(!res.ok)throw new Error('Trainiac is temporarily unavailable.');
+  const body=await res.json();if(body.type!=='ok'||!Array.isArray(body.data))throw new Error('Trainiac returned an unexpected response.');
+  if($('fromInput').value.trim()!==start||$('toInput').value.trim()!==dest||$('dateInput').value!==d||$('timeInput').value!==t){setStatus('warn','Search changed','Press Check Live Board to search the updated route.');return;}
+  const r=body.request, fromResolved=r?.station?.resolution, toResolved=r?.calling_at?.resolution;
+  links(fromResolved?.crs||from,toResolved?.crs||to,d,t);
+  const freshness=Date.now()-Date.parse(body.generated_at); const live=body.live_data?.type==='arriving'&&Number.isFinite(freshness)&&freshness<120000&&freshness>-120000;
+  const services=body.data.filter(x=>x?.advertised===true&&x.service_class==='passenger'&&(all||x.departs?.estimate?.type==='cancelled'||(x.calling_points||[]).some(s=>s.time?.estimate?.type!=='cancelled'&&(s.station?.crs===toResolved?.crs||toResolved?.stations?.some(y=>y.crs===s.station?.crs)))));
+  draw(services,all?'':toResolved?.name||dest,live);
+  setStatus(live?'live':'warn',live?'Live feed':'Live updates uncertain',services.length?'Results from Trainiac.':all?'No departures returned in this window.':'No matching direct trains returned in this window.','Feed checked '+time(body.generated_at)+' UK');
+  if(!live)notice('Live times and platforms are hidden because the feed may not be current. Scheduled information may still be shown.');
+  if(!services.length&&!all){const button=el('button','btn-ghost','Show all departures from '+(fromResolved?.name||start));button.type='button';button.addEventListener('click',()=>search(true));$('heroSection').append(button);}
+ }catch(err){setStatus('err','Unable to load departures',err.name==='TypeError'||err.name==='TimeoutError'?'The connection to Trainiac failed. Try again or use the links below.':err.message);}
+ finally{busy=false;$('findBtn').disabled=false;}
+}
+for(const [input,badge,clear] of [['fromInput','fromCrsBadge','fromClear'],['toInput','toCrsBadge','toClear']]){
+ $(input).addEventListener('input',()=>{$(badge).textContent=codeFor($(input).value)||'–';});$(clear).addEventListener('click',()=>{$(input).value='';$(badge).textContent='–';$(input).focus();});}
+$('swapBtn').addEventListener('click',()=>{const a=$('fromInput'),b=$('toInput');[a.value,b.value]=[b.value,a.value];$('fromCrsBadge').textContent=codeFor(a.value)||'–';$('toCrsBadge').textContent=codeFor(b.value)||'–';search();});
+for(const btn of document.querySelectorAll('.chip'))btn.addEventListener('click',()=>{setOffset(Number(btn.dataset.offset));search();});
+for(const btn of document.querySelectorAll('.route-chip'))btn.addEventListener('click',()=>{setStation($('fromInput'),$('fromCrsBadge'),btn.dataset.from);setStation($('toInput'),$('toCrsBadge'),btn.dataset.to);setOffset(0);search();});
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();search();});
+$('autoRefreshBtn').addEventListener('click',()=>{if(timer!==null){clearInterval(timer);timer=null;}else{timer=setInterval(()=>{if(!document.hidden&&$('dateInput').value===uk().date&&mins($('timeInput').value)>=mins(uk().time)-3)search(false,true);},60000);}$('autoRefreshLabel').textContent=`Auto-Refresh: ${timer!==null?'60s':'Off'}`;$('autoRefreshBtn').setAttribute('aria-pressed',String(timer!==null));});
+$('autoRefreshBtn').title='Refresh the same search every 60 seconds while it is still upcoming';
+const clock=()=>{$('liveClock').textContent=uk().time+' UK';}; clock();setInterval(clock,1000);setOffset(0);search();
+</script>
+</body>
+</html>
